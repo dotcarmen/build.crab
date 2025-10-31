@@ -158,8 +158,11 @@ fn filterObjFilesWindows(allocator: std.mem.Allocator, temp_dir: []const u8, rem
 
         var file = try tdir.openFile(entry.path, .{});
         defer file.close();
+        var file_buf: [512]u8 = undefined;
+        var file_r = file.reader(&file_buf);
 
-        const data = try file.readToEndAlloc(allocator, 50 * 1024 * 1024);
+        // const data = try file.readToEndAlloc(allocator, 50 * 1024 * 1024);
+        const data = try file_r.interface.allocRemaining(allocator, .limited(50 * 1024 * 1024));
         defer allocator.free(data);
 
         const coff = std.coff.Coff.init(data, false) catch std.coff.Coff{
